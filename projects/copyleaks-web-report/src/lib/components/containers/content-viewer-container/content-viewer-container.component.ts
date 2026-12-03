@@ -824,8 +824,8 @@ export class ContentViewerContainerComponent implements OnInit, AfterViewInit, O
 			if (nonce) this._renderer.setAttribute(customScript, 'nonce', nonce);
 			iframeJsScript +=
 				customScript.outerHTML +
-				`<script${nonceAttribute} await src="https://cdnjs.cloudflare.com/ajax/libs/rangy/1.3.0/rangy-core.min.js"></script>
-        <script${nonceAttribute} await src="https://cdnjs.cloudflare.com/ajax/libs/rangy/1.3.0/rangy-classapplier.min.js"></script>
+				`<script${nonceAttribute} await src="https://cdnjs.cloudflare.com/ajax/libs/rangy/1.3.2/rangy-core.min.js"></script>
+        <script${nonceAttribute} await src="https://cdnjs.cloudflare.com/ajax/libs/rangy/1.3.2/rangy-classapplier.min.js"></script>
         <script${nonceAttribute} src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script> `;
 		}
 

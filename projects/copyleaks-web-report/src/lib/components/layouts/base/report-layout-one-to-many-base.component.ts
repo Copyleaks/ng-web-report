@@ -156,7 +156,7 @@ export abstract class OneToManyReportLayoutBaseComponent extends ReportLayoutBas
 	isRealTimeView: boolean;
 
 	// Subject for destroying all the subscriptions in base component
-	private unsubscribe$ = new Subject();
+	private unsubscribe$ = new Subject<void>();
 
 	get combined() {
 		if (!this.reportStatistics) return 0;
@@ -205,7 +205,7 @@ export abstract class OneToManyReportLayoutBaseComponent extends ReportLayoutBas
 
 	initOneToManyViewData(): void {
 		// Init the subscriptions for the one-to-many view
-		this.unsubscribe$ = new Subject();
+		this.unsubscribe$ = new Subject<void>();
 
 		this.reportViewSvc.reportViewMode$.pipe(takeUntil(this.unsubscribe$)).subscribe(data => {
 			if (!data) return;

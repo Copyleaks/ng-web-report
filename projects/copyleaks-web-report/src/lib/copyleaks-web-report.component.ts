@@ -149,7 +149,7 @@ export class CopyleaksWebReportComponent implements OnInit, OnDestroy {
 	docDirection: 'ltr' | 'rtl';
 
 	// Subject for destroying all the subscriptions in the main library component
-	private unsubscribe$ = new Subject();
+	private unsubscribe$ = new Subject<void>();
 
 	constructor(
 		private _breakpointObserver: BreakpointObserver,

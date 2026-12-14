@@ -1,6 +1,6 @@
 {
   "name": "@copyleaks/ng-web-report",
-  "version": "2.2.8",
+  "version": "3.0.0",
   "description": "Copyleaks Web Report is an advanced Angular module designed to integrate plagiarism and AI detection reporting seamlessly. This module, developed by Copyleaks, offers a user-friendly, engaging, and flexible interface for presenting plagiarism and AI content reports; it is designed to showcase the authenticity and uniqueness of submitted files or text.",
   "repository": {
     "type": "git",
@@ -29,14 +29,15 @@
   "license": "MIT",
   "homepage": "https://copyleaks.com",
   "peerDependencies": {
-    "@angular/common": "^19.2.14",
-    "@angular/core": "^19.2.14",
-    "@angular/localize": "^19.2.14",
-    "@angular/material": "^19.2.19",
-    "ngx-flexible-layout": "^19.0.0",
+    "@angular/common": "^21.0.0",
+    "@angular/core": "^21.0.0",
+    "@angular/localize": "^21.0.0",
+    "@angular/material": "^21.0.0",
+    "@angular/cdk": "^21.0.0",
+    "ngx-flexible-layout": "^21.0.0",
     "scroll-into-view-if-needed": "^2.2.28",
     "ngx-skeleton-loader": "^6.0.0",
-    "@swimlane/ngx-charts": "^22.0.0"
+    "@swimlane/ngx-charts": "^24.0.0"
   },
   "dependencies": {
     "tslib": "^2.3.0",

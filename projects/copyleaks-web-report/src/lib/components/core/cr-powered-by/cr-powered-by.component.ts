@@ -7,7 +7,7 @@ import { Component, HostListener, OnInit } from '@angular/core';
 	standalone: false,
 })
 export class CrPoweredByComponent implements OnInit {
-	@HostListener('click', ['$event'])
+	@HostListener('click')
 	handleClick() {
 		window.open('https://copyleaks.com', '_blank');
 	}

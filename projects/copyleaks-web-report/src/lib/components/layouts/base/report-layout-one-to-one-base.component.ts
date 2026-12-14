@@ -61,7 +61,7 @@ export abstract class OneToOneReportLayoutBaseComponent extends ReportLayoutBase
 	isPartitalScan: boolean;
 
 	// Subject for destroying all the subscriptions in base component
-	private unsubscribe$ = new Subject();
+	private unsubscribe$ = new Subject<void>();
 
 	get isLoadingScanContent(): boolean {
 		return (!this.suspectIframeHtml && !this.suspectTextMatches) || (!this.sourceIframeHtml && !this.sourceTextMatches);
@@ -96,7 +96,7 @@ export abstract class OneToOneReportLayoutBaseComponent extends ReportLayoutBase
 	}
 
 	initOneToOneViewData(): void {
-		this.unsubscribe$ = new Subject();
+		this.unsubscribe$ = new Subject<void>();
 
 		this.reportDataSvc.crawledVersion$.pipe(untilDestroy(this), takeUntil(this.unsubscribe$)).subscribe(data => {
 			if (data) {

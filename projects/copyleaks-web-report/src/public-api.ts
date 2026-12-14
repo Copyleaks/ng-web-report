@@ -12,6 +12,7 @@ export * from './lib/models/report-errors.models';
 export * from './lib/models/report-matches.models';
 export * from './lib/models/report-iframe-events.models';
 export * from './lib/models/report-view.models';
+export { IResourceStartExplainableAIVideo } from './lib/models/report-ai-results.models';
 export * from './lib/constants/report-scan-errors.constants';
 
 // Exported components

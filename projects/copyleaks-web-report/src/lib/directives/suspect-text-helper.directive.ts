@@ -17,7 +17,7 @@ import { untilDestroy } from '../utils/until-destroy';
 export class SuspectTextHelperDirective implements AfterContentInit, OnDestroy {
 	@Input() public host: { currentPage: number };
 
-	private unsubscribe$ = new Subject();
+	private unsubscribe$ = new Subject<void>();
 
 	constructor(private _highlightSvc: ReportMatchHighlightService, private _viewService: ReportViewService) {}
 

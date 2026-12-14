@@ -116,7 +116,7 @@ export class ReportResultsItemComponent implements OnInit, OnChanges, OnDestroy 
 
 	RESULT_TAGS_CODES = RESULT_TAGS_CODES;
 
-	@HostListener('click', ['$event'])
+	@HostListener('click')
 	handleClick() {
 		if (!this.resultItem || this.showLoader || !this.resultItem.resultDetails || this.excludeView || this.isLocked)
 			return;

@@ -37,7 +37,7 @@ export class CrCustomResultsComponent implements OnInit, OnChanges, AfterViewIni
 	EResponsiveLayoutType = EResponsiveLayoutType;
 	docDirection: 'ltr' | 'rtl';
 
-	@HostListener('window:resize', ['$event'])
+	@HostListener('window:resize')
 	onResize() {}
 
 	constructor(

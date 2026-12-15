@@ -169,7 +169,7 @@ export class ExplainableAIResultContainerComponent implements OnInit, OnChanges,
 	filteredAIResultCount: number = 0;
 
 	// Subject for destroying all the subscriptions in the main library component
-	private unsubscribe$ = new Subject();
+	private unsubscribe$ = new Subject<void>();
 
 	constructor(
 		public reportViewSvc: ReportViewService,

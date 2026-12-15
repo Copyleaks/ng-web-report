@@ -61,10 +61,10 @@
 		border-radius: 10px;
 		margin-left: 8px;
 		margin-right: 8px;
-		--mdc-slider-active-track-color: #{$color-main-gray};
-		--mdc-slider-inactive-track-color: #{$color-primary};
-		--mdc-slider-active-track-height: 4px;
-		--mdc-slider-inactive-track-height: 4px;
+		--mat-slider-active-track-color: #{$color-main-gray};
+		--mat-slider-inactive-track-color: #{$color-primary};
+		--mat-slider-active-track-height: 4px;
+		--mat-slider-inactive-track-height: 4px;
 		::ng-deep {
 			.mdc-slider__track {
 				height: 4px !important;

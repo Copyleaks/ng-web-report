@@ -31,7 +31,7 @@ export const addDestroyObservableToComponent = (component: any) => {
 			orignalDestroy.call(component);
 		};
 		// return cleanup function.
-		return (_: any) => (component[destroy$] = undefined);
+		return () => (component[destroy$] = undefined);
 	});
 };
 

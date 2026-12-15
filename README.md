@@ -9,7 +9,7 @@
 [![npm version](https://img.shields.io/npm/v/@copyleaks/ng-web-report.svg?style=flat-square&color=blue)](https://www.npmjs.com/package/@copyleaks/ng-web-report)
 [![npm downloads](https://img.shields.io/npm/dm/@copyleaks/ng-web-report.svg?style=flat-square&color=brightgreen)](https://www.npmjs.com/package/@copyleaks/ng-web-report)
 [![license](https://img.shields.io/npm/l/@copyleaks/ng-web-report.svg?style=flat-square&color=lightgrey)](LICENSE)
-[![Angular](https://img.shields.io/badge/angular-19-DD0031?style=flat-square&logo=angular&logoColor=white)](https://angular.io/)
+[![Angular](https://img.shields.io/badge/angular-21-DD0031?style=flat-square&logo=angular&logoColor=white)](https://angular.io/)
 [![Built by Copyleaks](https://img.shields.io/badge/built%20by-Copyleaks-0066FF?style=flat-square)](https://copyleaks.com)
 
 <br/>
@@ -56,7 +56,7 @@ That's it. Everything below is for when you want to go further.
 npm install @copyleaks/ng-web-report --save
 ```
 
-> 📦 Pick the right version for your Angular: **Angular 19 → `^2.0.0`** · **Angular 13 → `^1.9.99`** · [full version matrix ↓](#-angular-version-support)
+> 📦 Pick the right version for your Angular: **Angular 21 → `^3.0.0`** · **Angular 19 → `^2.0.0`** · **Angular 13 → `^1.9.99`** · [full version matrix ↓](#-angular-version-support)
 >
 > 🔑 Don't have API keys yet? Grab them from the [Copyleaks API docs](https://docs.copyleaks.com/).
 
@@ -188,13 +188,30 @@ A complete, production-ready report UI — every piece below is rendered for you
 
 | Angular | Library                 | Install                                               |
 | ------- | ----------------------- | ----------------------------------------------------- |
-| **19**  | `2.x.x` _(current)_     | `npm install @copyleaks/ng-web-report@^2.0.0 --save`  |
+| **21**  | `3.x.x` _(current)_     | `npm install @copyleaks/ng-web-report@^3.0.0 --save`  |
+| **19**  | `2.x.x` _(maintenance)_ | `npm install @copyleaks/ng-web-report@^2.0.0 --save`  |
 | **13**  | `1.x.x` _(maintenance)_ | `npm install @copyleaks/ng-web-report@^1.9.99 --save` |
 
 <details>
 <summary><strong>📑 Peer dependencies</strong></summary>
 
 <br/>
+
+**Angular 21 (v3.x)**
+
+| Package                      | Version |
+| ---------------------------- | ------- |
+| `@angular/common`            | ^21.0.0 |
+| `@angular/core`              | ^21.0.0 |
+| `@angular/localize`          | ^21.0.0 |
+| `@angular/material`          | ^21.0.0 |
+| `@angular/cdk`               | ^21.0.0 |
+| `ngx-flexible-layout`        | ^21.0.0 |
+| `ngx-skeleton-loader`        | ^6.0.0  |
+| `@swimlane/ngx-charts`       | ^24.0.0 |
+| `scroll-into-view-if-needed` | ^2.2.28 |
+
+v3.0.0 has the same features and API as v2.2.8, plus `IResourceStartExplainableAIVideo` exported from the package root. Use Angular 21.2.25 or later.
 
 **Angular 19 (v2.x)**
 

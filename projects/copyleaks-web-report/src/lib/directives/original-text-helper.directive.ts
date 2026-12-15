@@ -31,7 +31,7 @@ export class OriginalTextHelperDirective implements AfterContentInit, OnDestroy 
 		onTextMatchSelectionEvent: EventEmitter<TextMatchHighlightEvent | any>;
 		onPaginationEvent(event: PageEvent): void;
 	};
-	private unsubscribe$ = new Subject();
+	private unsubscribe$ = new Subject<void>();
 
 	private lastSelectedOriginalTextMatch: TextMatchHighlightEvent;
 

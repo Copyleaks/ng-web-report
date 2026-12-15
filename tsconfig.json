@@ -11,7 +11,7 @@
 		"noUnusedParameters": true,
 		"noUnusedLocals": true,
 		"module": "es2020",
-		"moduleResolution": "node",
+		"moduleResolution": "bundler",
 		"allowSyntheticDefaultImports": true,
 		"resolveJsonModule": true,
 		"importHelpers": true,

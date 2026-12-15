@@ -20,7 +20,7 @@ export class SourceTextHelperDirective implements AfterContentInit, OnDestroy {
 	private children: QueryList<CrTextMatchComponent>;
 	private current: CrTextMatchComponent | null;
 
-	private unsubscribe$ = new Subject();
+	private unsubscribe$ = new Subject<void>();
 
 	@Input() public host: { currentPage: number; contentTextMatches: any };
 

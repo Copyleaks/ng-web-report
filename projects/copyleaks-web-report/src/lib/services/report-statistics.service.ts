@@ -98,7 +98,12 @@ export class ReportStatisticsService implements OnDestroy {
 							excludedCorrections
 						);
 					}
-					if (isRealtimeInitView && this._reportDataSvc.totalCompleteResults != filteredResults.length) return;
+					if (
+						isRealtimeInitView &&
+						this._reportDataSvc.totalCompleteResults !=
+							filteredResults.length + this._reportDataSvc.totalUnavailableResults
+					)
+						return;
 					this.retreieveOneToManyStatistics(
 						completeResult,
 						filteredResults,
@@ -198,8 +203,8 @@ export class ReportStatisticsService implements OnDestroy {
 			};
 		}
 
-		// LMS-10324 (chunk mode only): while some of the shown results are loading or could not be loaded, the headline
-		// keeps the last numbers computed from every shown result (the server's before any), never part of them.
+		// While some of the shown results could not be loaded (chunk mode: or are still loading), the headline keeps the last
+		// numbers computed from every shown result (the server's before any), never part of them.
 		const standIn = this._reportDataSvc.statisticsWhileResultsMissing;
 		if (standIn) stats = { ...stats, ...standIn };
 

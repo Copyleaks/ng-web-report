@@ -39,6 +39,7 @@ import { untilDestroy } from '../../../utils/until-destroy';
 import { EXCLUDE_MESSAGE } from '../../../constants/report-exclude.constants';
 import { IAuthorAlertCard } from '../report-alerts-container/components/author-alert-card/models/author-alert-card.models';
 import { animate, state, style, transition, trigger } from '@angular/animations';
+import { decodeFileName } from '../../../utils/decode-file-name';
 import * as helpers from '../../../utils/report-match-helpers';
 import { sanitizeReportHtml } from '../../../utils/sanitize-report-html';
 import { COPYLEAKS_REPORT_IFRAME_STYLES } from '../../../constants/report-iframe-styles.constants';
@@ -653,7 +654,7 @@ export class ContentViewerContainerComponent implements OnInit, AfterViewInit, O
 		}
 
 		if ('submittedDocumentName' in changes && this.submittedDocumentName) {
-			this.submittedDocumentName = decodeURIComponent(this.submittedDocumentName);
+			this.submittedDocumentName = decodeFileName(this.submittedDocumentName);
 		}
 	}
 

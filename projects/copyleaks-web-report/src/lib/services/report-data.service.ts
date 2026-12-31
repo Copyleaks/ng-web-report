@@ -817,9 +817,9 @@ export class ReportDataService {
 	/**
 	 * Whether the host must not be given the complete results yet. In chunk mode: a round is loading, or some of the shown
 	 * results are not loaded (still loading, or they could not be loaded). When the results are loaded one by one: some of
-	 * the shown results could not be loaded (results that are still loading do not defer it). The host is given them again
-	 * once no shown result is missing, so a missing result never leaves it with a score computed from part of them, nor
-	 * with a stand-in after the filters changed (LMS stores the score it receives).
+	 * the shown results could not be loaded. The host is given them again once no failed result is shown, so it does not
+	 * store a score computed without that result, nor a stand-in after the filters changed. One by one, results that are
+	 * still loading do not defer it: a filter change that shows a new result is sent before that result is loaded.
 	 */
 	public get isHostUpdateDeferred(): boolean {
 		return this._isChunkedMode
@@ -950,7 +950,9 @@ export class ReportDataService {
 		this._resultChunksReloadRequested = false;
 		this._requestedResultChunks.clear();
 		this._hiddenChunkResults.clear();
-		this._unavailableResultIds.clear();
+		// One by one, a failed result stays failed when the host sets the same scan again: its other results are still loaded,
+		// so a retry here would give the host scores computed without it. The ids of another scan are never counted.
+		if (this._isChunkedMode) this._unavailableResultIds.clear();
 		this._lastComputedStatistics = undefined;
 		this._setResultsExport(undefined);
 		if (hadRoundInFlight) this._loadingMoreResults$.next(false);

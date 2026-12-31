@@ -220,7 +220,7 @@ export class CopyleaksWebReportComponent implements OnInit, OnDestroy {
 				}
 
 				// The host is not given the complete results while some of the shown results could not be loaded (chunk mode:
-				// or are still loading), so it never receives a score computed from part of them (LMS stores what it receives).
+				// or are still loading): their score would come from part of the results, and LMS stores the score it receives.
 				if (this._reportDataSvc.scanResultsDetails && !this._reportDataSvc.isHostUpdateDeferred)
 					this.onCompleteResultUpdate.emit(scanResultsPreviews);
 			});

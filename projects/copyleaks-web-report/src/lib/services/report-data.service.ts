@@ -817,9 +817,9 @@ export class ReportDataService {
 	/**
 	 * Whether the host must not be given the complete results yet. In chunk mode: a round is loading, or some of the shown
 	 * results are not loaded (still loading, or they could not be loaded). When the results are loaded one by one: some of
-	 * the shown results could not be loaded. The host is given them again once every shown result is loaded, so it only ever
-	 * receives a score computed from all of them: never one computed from part of them, nor a stand-in after the filters
-	 * changed (LMS stores the score it receives).
+	 * the shown results could not be loaded (results that are still loading do not defer it). The host is given them again
+	 * once no shown result is missing, so a missing result never leaves it with a score computed from part of them, nor
+	 * with a stand-in after the filters changed (LMS stores the score it receives).
 	 */
 	public get isHostUpdateDeferred(): boolean {
 		return this._isChunkedMode
@@ -1144,7 +1144,7 @@ export class ReportDataService {
 
 	//#endregion
 
-	public async getReportResultAsync(resultId: string, throwError: boolean = false) {
+	public async getReportResultAsync(resultId: string) {
 		if (!this._reportEndpointConfig$?.value?.result) return;
 
 		var requestUrl = this._reportEndpointConfig$.value.result.url.replace('{RESULT_ID}', resultId);
@@ -1164,7 +1164,6 @@ export class ReportDataService {
 		} catch (error) {
 			// Error handling logic
 			this._reportErrorsSvc.handleHttpError(error as HttpErrorResponse, 'getReportResultAsync');
-			if (throwError) throw error;
 		}
 	}
 
@@ -1892,7 +1891,7 @@ export class ReportDataService {
 			};
 		}
 
-		// Never a score computed from part of the shown results - the host may store it.
+		// Never a score computed without the results that could not be loaded - the host may store it.
 		return this._applyStatisticsWhileResultsMissing(stats);
 	}
 

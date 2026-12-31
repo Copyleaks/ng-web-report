@@ -27,8 +27,11 @@ export const decodeFileName = (fileName: string): string => {
 	let withoutCutCharacter = fileName.replace(CUT_ESCAPE_AT_END, '');
 	for (let removed = 0; removed <= MAX_CUT_CHARACTER_ESCAPES; removed++) {
 		const decodedPart = tryDecode(withoutCutCharacter);
-		// Nothing was decoded: the name is not percent-encoded, its last `%` is part of the name.
-		if (decodedPart !== undefined) return decodedPart === withoutCutCharacter ? fileName : decodedPart;
+		if (decodedPart !== undefined) {
+			// No escape in the name but a last `%`: the name is not percent-encoded, the `%` is part of it.
+			const hasNoEscapes = removed === 0 && decodedPart === withoutCutCharacter;
+			return hasNoEscapes ? fileName : decodedPart || fileName;
+		}
 		withoutCutCharacter = withoutCutCharacter.replace(ESCAPE_AT_END, '');
 	}
 	return fileName;

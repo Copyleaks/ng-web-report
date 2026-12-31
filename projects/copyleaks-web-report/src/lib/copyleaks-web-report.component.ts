@@ -219,8 +219,8 @@ export class CopyleaksWebReportComponent implements OnInit, OnDestroy {
 					this._reportViewSvc.selectedAlert$.next(ALERTS.SUSPECTED_AI_TEXT_DETECTED);
 				}
 
-				// LMS-10324 (chunk mode only): the host is given the complete results once every shown result is loaded, so
-				// it never receives a score computed from part of them (LMS stores the score it receives).
+				// The host is not given the complete results while some of the shown results could not be loaded (chunk mode:
+				// or are still loading), so it never receives a score computed from part of them (LMS stores what it receives).
 				if (this._reportDataSvc.scanResultsDetails && !this._reportDataSvc.isHostUpdateDeferred)
 					this.onCompleteResultUpdate.emit(scanResultsPreviews);
 			});

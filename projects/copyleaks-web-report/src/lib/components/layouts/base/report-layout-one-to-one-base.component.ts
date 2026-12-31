@@ -217,7 +217,8 @@ export abstract class OneToOneReportLayoutBaseComponent extends ReportLayoutBase
 						if (!results) return;
 						const foundSuspect = results?.find(result => result.id === data.suspectId);
 						if (foundSuspect) this.reportViewSvc.selectedResult$.next(foundSuspect);
-						else if (this.reportDataSvc.isResultsChunkMode) this._onSuspectNotLoaded(data);
+						else if (this.reportDataSvc.isResultsChunkMode || this.reportDataSvc.isResultUnavailable(data.suspectId))
+							this._onSuspectNotLoaded(data);
 						else {
 							// if the result is not found, then change the view to one-to-many
 							this.reportViewSvc.reportViewMode$.next({
@@ -278,10 +279,10 @@ export abstract class OneToOneReportLayoutBaseComponent extends ReportLayoutBase
 	}
 
 	/**
-	 * LMS-10324, chunk mode only (LMS batch export). The suspect of a one-to-one deep link or reload is loaded with the
-	 * shown results, so a suspect that is not loaded yet is requested and awaited. Only when no load can bring it (it is
-	 * not a result of this scan, or it could not be loaded) does the report go back to the one-to-many view, with the
-	 * one-to-many values spread last. Spreading the current one-to-one view last re-emitted that same view, which
+	 * Chunk mode (LMS-10324, LMS batch export), or a suspect that could not be loaded. In chunk mode the suspect of a
+	 * one-to-one deep link or reload is loaded with the shown results, so a suspect that is not loaded yet is requested
+	 * and awaited. Only when no load can bring it (it is not a result of this scan, or it could not be loaded) does the
+	 * report go back to the one-to-many view, with the one-to-many values spread last. Spreading the current one-to-one view last re-emitted that same view, which
 	 * subscribed again on every emission and recursed until `RangeError: Maximum call stack size exceeded`.
 	 */
 	private _onSuspectNotLoaded(data: IReportViewEvent) {
@@ -289,8 +290,10 @@ export abstract class OneToOneReportLayoutBaseComponent extends ReportLayoutBase
 		// The subscription of an earlier one-to-one view: the report shows something else now.
 		if (currentViewMode?.viewMode !== 'one-to-one' || currentViewMode.suspectId !== data.suspectId) return;
 
-		if (!this.reportDataSvc.loadingMoreResults) this.reportDataSvc.loadViewedResultsDetails();
-		if (this.reportDataSvc.loadingMoreResults) return;
+		if (!this.reportDataSvc.isResultUnavailable(data.suspectId)) {
+			if (!this.reportDataSvc.loadingMoreResults) this.reportDataSvc.loadViewedResultsDetails();
+			if (this.reportDataSvc.loadingMoreResults) return;
+		}
 
 		this.reportViewSvc.reportViewMode$.next({
 			...currentViewMode,

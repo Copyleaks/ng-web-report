@@ -317,6 +317,13 @@ export class ReportDataService {
 		return completeResults.length;
 	}
 
+	/** How many of the listed results could not be loaded. They are never in `scanResultsDetails`. */
+	public get totalUnavailableResults(): number {
+		if (!this._unavailableResultIds.size) return 0;
+		const previewedIds = this._getPreviewedResultIds();
+		return Array.from(this._unavailableResultIds).filter(id => previewedIds.has(id)).length;
+	}
+
 	private _newResults$ = new BehaviorSubject<IResultItem[] | undefined>([]);
 	/** Emits matches that are relevant to source html one-to-many mode */
 	public get newResults$() {
@@ -357,7 +364,7 @@ export class ReportDataService {
 					!excludedCorrections ||
 					this._viewSvc.progress$.value !== 100 ||
 					(this.totalCompleteResults <= 100 &&
-						this.scanResultsDetails.length != this.totalCompleteResults &&
+						this.scanResultsDetails.length + this.totalUnavailableResults != this.totalCompleteResults &&
 						this.isRealTimeView) ||
 					(this.isWritingFeedbackEnabled() && writingFeedback === undefined)
 				)
@@ -395,7 +402,7 @@ export class ReportDataService {
 					!this.isRealTimeView ||
 					(this.isRealTimeView &&
 						this.totalCompleteResults > 100 &&
-						this.scanResultsDetails.length != this.totalCompleteResults &&
+						this.scanResultsDetails.length + this.totalUnavailableResults != this.totalCompleteResults &&
 						!options.showTop100Results)
 				)
 					this.loadViewedResultsDetails();
@@ -684,7 +691,11 @@ export class ReportDataService {
 
 		const cachedResults = this._scanResultsDetails$.getValue();
 
-		if (cachedResults?.length === this.totalCompleteResults || !this.filterOptions || !this.excludedResultsIds) {
+		if (
+			(cachedResults && cachedResults.length + this.totalUnavailableResults === this.totalCompleteResults) ||
+			!this.filterOptions ||
+			!this.excludedResultsIds
+		) {
 			this._loadingMoreResults$.next(false);
 			return;
 		}
@@ -692,7 +703,10 @@ export class ReportDataService {
 		this._loadingMoreResults$.next(true);
 
 		let resultsIds = this.filterPreviewedResults(this.filterOptions, this.excludedResultsIds);
-		resultsIds = resultsIds.filter(id => !this._scanResultsDetails$.value?.find(r => r.id === id));
+		// A result that could not be loaded is not requested again: every emission of the results gets back here.
+		resultsIds = resultsIds.filter(
+			id => !this._unavailableResultIds.has(id) && !this._scanResultsDetails$.value?.find(r => r.id === id)
+		);
 
 		// But the results ids in a list of batches (10 each)
 		const batchSize = 10;
@@ -717,7 +731,13 @@ export class ReportDataService {
 			.pipe(
 				concatMap(ids => {
 					currentBatchIndex++; // Increment the current batch index each time a new batch starts
-					return forkJoin(...ids.map(id => this.getReportResultAsync(id)));
+					return forkJoin(ids.map(id => this.getReportResultAsync(id))).pipe(
+						map((results: (ResultDetailItem | undefined)[]) => {
+							// A failed request gives no result (it was already reported to the host)
+							ids.filter((_, index) => !results[index]).forEach(id => this._unavailableResultIds.add(id));
+							return results.filter(result => !!result) as ResultDetailItem[];
+						})
+					);
 				}),
 				untilDestroy(this)
 			)
@@ -767,7 +787,10 @@ export class ReportDataService {
 	/** Results that came with a chunk while the filters hid them; they are shown from here when the filters show them. */
 	private _hiddenChunkResults = new Map<string, ResultDetailItem>();
 
-	/** Results that neither their chunk nor the `result` endpoint could load. They are not requested again for this scan. */
+	/**
+	 * Results that could not be loaded: by the `result` endpoint, nor by their chunk when the scan has chunks. They are not
+	 * requested again for this scan.
+	 */
 	private _unavailableResultIds = new Set<string>();
 
 	/** The plagiarism numbers last computed from every shown result of this scan. */
@@ -792,24 +815,32 @@ export class ReportDataService {
 	}
 
 	/**
-	 * Chunk mode only: whether the host must not be given the complete results yet - a round is loading, or some of the
-	 * shown results are not loaded (still loading, or they could not be loaded). The host is given them again once every
-	 * shown result is loaded, so it only ever receives a score computed from all of them: never one computed from part of
-	 * them, nor a stand-in after the filters changed (LMS stores the score it receives). Always false for other hosts.
+	 * Whether the host must not be given the complete results yet. In chunk mode: a round is loading, or some of the shown
+	 * results are not loaded (still loading, or they could not be loaded). When the results are loaded one by one: some of
+	 * the shown results could not be loaded. The host is given them again once every shown result is loaded, so it only ever
+	 * receives a score computed from all of them: never one computed from part of them, nor a stand-in after the filters
+	 * changed (LMS stores the score it receives).
 	 */
 	public get isHostUpdateDeferred(): boolean {
-		return this._isChunkedMode && (this.loadingMoreResults || this._isMissingShownResults());
+		return this._isChunkedMode
+			? this.loadingMoreResults || this._isMissingShownResults()
+			: this._hasUnavailableShownResults();
+	}
+
+	/** Whether the report already tried to load this result and could not. */
+	public isResultUnavailable(resultId: string | undefined): boolean {
+		return !!resultId && this._unavailableResultIds.has(resultId);
 	}
 
 	/**
-	 * Chunk mode only: the plagiarism numbers the report shows while some of the results the filters show are not loaded
-	 * (still loading, or they could not be loaded): the last ones computed from every shown result of this scan, or, before
-	 * any were, the server's. Never numbers computed from part of the results. `undefined` when every shown result is
-	 * loaded, when there is nothing to stand in (nothing computed yet and no aggregated score in the complete results),
-	 * and always when the results are loaded one by one, so the statistics of those hosts are computed exactly as before.
+	 * The plagiarism numbers the report shows while some of the results the filters show are not loaded (chunk mode: still
+	 * loading, or they could not be loaded; one by one: they could not be loaded): the last ones computed from every shown
+	 * result of this scan (chunk mode only), or the server's. Never numbers computed from part of the results. `undefined`
+	 * when no shown result is missing, and when there is nothing to stand in (nothing computed yet and no aggregated score
+	 * in the complete results).
 	 */
 	public get statisticsWhileResultsMissing(): PlagiarismStatistics | undefined {
-		if (!this._isChunkedMode || !this._isMissingShownResults()) return undefined;
+		if (this._isChunkedMode ? !this._isMissingShownResults() : !this._hasUnavailableShownResults()) return undefined;
 		if (this._lastComputedStatistics) return this._lastComputedStatistics;
 
 		const score = this.completeResultsSnapshot?.results?.score;
@@ -830,14 +861,20 @@ export class ReportDataService {
 		return this.filterPreviewedResults(this.filterOptions, this.excludedResultsIds).some(id => !loadedIds.has(id));
 	}
 
-	/**
-	 * Chunk mode only: keeps the numbers computed from every shown result for the time results are missing, or puts the
-	 * stand-in in place of numbers computed from part of them.
-	 */
-	private _applyChunkModeStatistics(stats: ReportStatistics): ReportStatistics {
-		if (!this._isChunkedMode) return stats;
+	/** Whether some of the results the filters show could not be loaded. */
+	private _hasUnavailableShownResults(): boolean {
+		if (!this._unavailableResultIds.size || !this.filterOptions || !this.excludedResultsIds) return false;
+		return this.filterPreviewedResults(this.filterOptions, this.excludedResultsIds).some(id =>
+			this._unavailableResultIds.has(id)
+		);
+	}
 
-		if (!this._isMissingShownResults()) {
+	/**
+	 * Puts the stand-in in place of numbers computed from part of the shown results. Chunk mode also keeps the numbers
+	 * computed from every shown result, for the time results are missing.
+	 */
+	private _applyStatisticsWhileResultsMissing(stats: ReportStatistics): ReportStatistics {
+		if (this._isChunkedMode && !this._isMissingShownResults()) {
 			this._lastComputedStatistics = {
 				aggregatedScore: stats.aggregatedScore,
 				identical: stats.identical,
@@ -1365,6 +1402,13 @@ export class ReportDataService {
 			return;
 
 		try {
+			// The request stores a new score for the scan, which cannot be computed without every shown result.
+			if (this._hasUnavailableShownResults())
+				throw new HttpErrorResponse({
+					statusText: 'The result was not deleted: some of the results could not be loaded',
+					url: this._reportEndpointConfig$.value.deleteResult.url,
+				});
+
 			let filteredResults = this.filterResults(this.filterOptions, this.excludedResultsIds);
 			filteredResults = filteredResults.filter(result => result.id != resultInfo.resultPreview?.id);
 			// LMS-10324: in chunk mode, as in the legacy path, this score comes from the loaded results only. No LMS report
@@ -1848,8 +1892,8 @@ export class ReportDataService {
 			};
 		}
 
-		// LMS-10324 (chunk mode only): never a score computed from part of the shown results - the host may store it.
-		return this._applyChunkModeStatistics(stats);
+		// Never a score computed from part of the shown results - the host may store it.
+		return this._applyStatisticsWhileResultsMissing(stats);
 	}
 
 	private _createHeaders(endpointDetails: IEndpointDetails): HttpHeaders {
@@ -2068,7 +2112,10 @@ export class ReportDataService {
 			.pipe(
 				concatMap(ids => {
 					currentBatchIndex++; // Increment the current batch index each time a new batch starts
-					return forkJoin(...ids.map(id => this.getReportResultAsync(id, true)));
+					// A failed request gives no result (it was already reported to the host); the host may push it again
+					return forkJoin(ids.map(id => this.getReportResultAsync(id))).pipe(
+						map((results: (ResultDetailItem | undefined)[]) => results.filter(result => !!result) as ResultDetailItem[])
+					);
 				}),
 				untilDestroy(this)
 			)
